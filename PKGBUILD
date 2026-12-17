@@ -3,7 +3,7 @@
 
 pkgname=paper-design-bin
 pkgver=0.5.20
-pkgrel=1
+pkgrel=2
 pkgdesc='Paper — modern design tool (repack dari .deb resmi paper.design)'
 arch=('x86_64')
 url='https://paper.design'
@@ -79,10 +79,23 @@ package() {
     chmod 755 "$pkgdir/opt/Paper/chrome-sandbox"
   fi
 
-  # Symlink CLI di /usr/bin (hindari /usr/bin/paper karena konflik dengan libpaper)
-  install -d "$pkgdir/usr/bin"
-  ln -sfn /opt/Paper/paper-desktop "$pkgdir/usr/bin/paper-desktop"
+  # Wrapper CLI di /usr/bin (hindari /usr/bin/paper karena konflik dengan libpaper)
+  # Wrapper ini menggantikan perintah /bin/sh -c '...' di .desktop upstream yang
+  # melanggar spesifikasi FreeDesktop dan membuat xdg-open gagal membuka URL paper://.
+  install -Dm755 /dev/stdin "$pkgdir/usr/bin/paper-desktop" <<'EOF'
+#!/bin/sh
+if unshare -Ur true 2>/dev/null; then
+  exec /opt/Paper/paper-desktop "$@"
+else
+  exec /opt/Paper/paper-desktop --no-sandbox "$@"
+fi
+EOF
   ln -sfn paper-desktop "$pkgdir/usr/bin/paper-design"
+
+  # Perbaiki Exec pada .desktop agar valid secara FreeDesktop & kompatibel dengan xdg-open
+  if [[ -f "$pkgdir/usr/share/applications/paper-desktop.desktop" ]]; then
+    sed -i 's|^Exec=.*|Exec=paper-desktop %U|' "$pkgdir/usr/share/applications/paper-desktop.desktop"
+  fi
 
   # Pastikan semua file tidak world/group writable
   find "$pkgdir" ! -type l -exec chmod go-w {} +
