@@ -2,8 +2,8 @@
 # Repack dari .deb resmi upstream (paper.design / ToDesktop APT). Tidak memakai debtap dan tidak build dari source.
 
 pkgname=paper-design-bin
-pkgver=0.5.20
-pkgrel=2
+pkgver=0.5.21
+pkgrel=1
 pkgdesc='Paper — modern design tool (repack dari .deb resmi paper.design)'
 arch=('x86_64')
 url='https://paper.design'
@@ -33,11 +33,11 @@ options=('!strip' '!debug')
 _deb="paper-desktop-${pkgver}-${pkgrel}-amd64.deb"
 noextract=("${_deb}")
 source=(
-  "${_deb}::https://download.paper.design/apt/paper-desktop-0.5.20-build-261216k8c31fnyo-amd64.deb"
+  "${_deb}::https://download.paper.design/apt/paper-desktop-0.5.21-build-261221jw92c2zhw-amd64.deb"
   'LICENSE'
 )
 sha256sums=(
-  '81f3c2a4666597cbff7280db91e7908ab720d1fbc0220c2e50a30d5f515b58e2'
+  '84c10e5aaee156a0220d8e151d6fbd2c85c8baf4fc18e8263bf19861cbf7923b'
   '07a7a14aa9e7bab11ecd257f19fec606d3411e2743979fa18d8ee79c66fdbbdb'
 )
 
